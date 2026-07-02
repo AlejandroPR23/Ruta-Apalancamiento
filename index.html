@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta de Lectura • Apalancamiento y Riqueza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .book-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .timeline-item {
+            position: relative;
+        }
+        
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 72px;
+            bottom: -24px;
+            width: 3px;
+            background: linear-gradient(to bottom, #10b981, #059669);
+            z-index: 0;
+        }
+
+        .book-cover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2), 
+                       0 4px 6px -4px rgb(0 0 0 / 0.2),
+                       inset 0 0 0 1px rgba(255,255,255,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover .book-cover {
+            transform: scale(1.03) rotate(1deg);
+        }
+
+        .modal {
+            animation: modalPopIn 0.2s ease-out forwards;
+        }
+
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .naval-gradient {
+            background: linear-gradient(135deg, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header {
+            font-size: 1.1rem;
+            letter-spacing: -.025em;
+        }
+
+        .mini-calendar-day {
+            transition: all 0.1s ease;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .mini-calendar-day:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        
+        .mini-calendar-day.read {
+            background-color: #10b981;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 0 0 2px #059669;
+        }
+
+        .reading-timer {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .path-number {
+            box-shadow: 0 0 0 4px #064e3b;
+        }
+
+        .book-spine {
+            box-shadow: inset -3px 0 0 rgba(255,255,255,0.15),
+                        4px 0 6px -1px rgb(0 0 0 / 0.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur-lg sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-x-4">
+                    <div class="w-11 h-11 bg-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-book text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-3xl tracking-tighter font-semibold">Ruta de Apalancamiento</h1>
+                        <p class="text-emerald-400 text-sm -mt-1">Wealth without selling time • 3-4 años</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-3">
+                    <!-- Global Stats -->
+                    <div class="hidden md:flex items-center gap-x-6 text-sm">
+                        <div class="flex items-center gap-x-2 bg-slate-900 border border-slate-800 rounded-3xl px-4 py-1.5">
+                            <div>
+                                <span id="global-books-completed" class="font-semibold text-emerald-400 text-lg">0</span>
+                                <span class="text-slate-400">/ 4 principales</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-2 bg-slate-900 border border-slate-800 rounded-3xl px-4 py-1.5">
+                            <i class="fa-solid fa-fire text-orange-400"></i>
+                            <div>
+                                <span id="global-streak" class="font-semibold text-lg">0</span>
+                                <span class="text-slate-400 text-xs">días racha</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-2 bg-slate-900 border border-slate-800 rounded-3xl px-4 py-1.5">
+                            <i class="fa-solid fa-clock text-sky-400"></i>
+                            <div>
+                                <span id="global-total-time" class="font-semibold text-lg">0</span>
+                                <span class="text-slate-400 text-xs">horas leídas</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-x-2 bg-slate-900 border border-slate-800 rounded-3xl px-4 py-1.5">
+                            <i class="fa-solid fa-bullseye text-rose-400"></i>
+                            <div>
+                                <span id="global-applied-challenges" class="font-semibold text-lg">0</span>
+                                <span class="text-slate-400 text-xs">retos aplicados</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="exportData()" 
+                            class="flex items-center gap-x-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-3xl text-sm font-medium transition-colors">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">Exportar datos</span>
+                    </button>
+                    
+                    <button onclick="resetAllData()" 
+                            class="flex items-center gap-x-2 px-4 py-2.5 text-slate-400 hover:text-red-400 hover:bg-red-950/30 border border-slate-800 hover:border-red-900/50 rounded-3xl text-sm transition-colors">
+                        <i class="fa-solid fa-undo"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-screen-2xl mx-auto px-8 pt-8 pb-16">
+        
+        <!-- Intro -->
+        <div class="max-w-3xl mb-10">
+            <div class="inline-flex items-center gap-x-2 bg-emerald-950 text-emerald-400 text-xs font-medium tracking-[1px] px-4 h-7 rounded-3xl mb-3">
+                <i class="fa-solid fa-road"></i>
+                <span>CAMINO DE 3-4 AÑOS</span>
+            </div>
+            <h2 class="font-display text-5xl tracking-tighter leading-none">Tu biblioteca para<br>construir riqueza<br>sin vender tiempo.</h2>
+            <p class="mt-4 text-slate-400 max-w-md">Organiza tu lectura con el orden sugerido. Marca tu progreso, mide tu consistencia y mantén el foco en sistemas que funcionan mientras duermes.</p>
+        </div>
+
+        <!-- Camino Principal -->
+        <div class="mb-12">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h3 class="section-header font-semibold flex items-center gap-x-3">
+                        <span class="text-emerald-400">01</span> 
+                        <span>CAMINO PRINCIPAL</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm mt-1">El orden recomendado para maximizar tu apalancamiento</p>
+                </div>
+                <div class="text-xs px-3 py-1 bg-emerald-950 text-emerald-400 rounded-2xl flex items-center gap-x-1.5">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span id="main-progress-text">0 de 4 completados</span>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div id="main-path" class="space-y-6">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Biblioteca de Apoyo -->
+        <div>
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h3 class="section-header font-semibold flex items-center gap-x-3">
+                        <span class="text-sky-400">02</span> 
+                        <span>BIBLIOTECA DE APOYO</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm mt-1">Libros complementarios según lo que te pida el momento</p>
+                </div>
+                <div class="text-xs text-slate-500">Haz clic en cualquier libro para abrir su panel de seguimiento</div>
+            </div>
+
+            <div id="support-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Footer note -->
+        <div class="mt-16 pt-8 border-t border-slate-800 text-center">
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+                Los datos se guardan automáticamente en tu navegador (localStorage). 
+                Exporta regularmente para tener respaldo. 
+                <span class="text-emerald-500/70">Navalmanack.com</span> tiene el PDF gratis del Almanaque.
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="book-modal" onclick="if (event.target.id === 'book-modal') closeModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            
+            <!-- Modal Header -->
+            <div class="px-8 pt-7 pb-5 border-b border-slate-800 flex items-start justify-between bg-slate-950/60">
+                <div class="flex gap-x-5">
+                    <div id="modal-cover" 
+                         class="book-cover w-20 h-28 flex-shrink-0 rounded-2xl border border-slate-700 flex flex-col justify-end p-3 text-white shadow-inner overflow-hidden">
+                        <!-- Dynamic -->
+                    </div>
+                    <div class="pt-1">
+                        <div id="modal-title" class="font-display text-3xl tracking-tight leading-none"></div>
+                        <div id="modal-author" class="text-emerald-400 mt-1"></div>
+                        
+                        <div class="flex items-center gap-x-2 mt-3">
+                            <div id="modal-category-badge" 
+                                 class="text-[10px] font-medium px-3 py-px rounded-2xl border"></div>
+                            <div class="text-xs text-slate-400 flex items-center gap-x-1">
+                                <i class="fa-solid fa-clock"></i>
+                                <span id="modal-est-time"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="closeModal()" 
+                        class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-2xl transition-colors">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-auto p-8 grid grid-cols-1 lg:grid-cols-5 gap-8">
+                
+                <!-- Left column: Info + Challenge + Progress -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Why this book -->
+                    <div>
+                        <div class="uppercase text-emerald-400 text-xs tracking-widest font-medium mb-1.5">POR QUÉ ESTE LIBRO</div>
+                        <p id="modal-why" class="text-sm leading-relaxed text-slate-300"></p>
+                    </div>
+                    
+                    <!-- Reading Challenge -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <div>
+                                <div class="text-xs uppercase tracking-widest text-slate-400">RETO DIARIO</div>
+                                <div class="font-semibold text-xl"><span id="modal-pages-challenge"></span> <span class="text-base font-normal text-slate-400">páginas/día</span></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-slate-400">Meta estimada</div>
+                                <div class="font-mono text-emerald-400 text-sm"><span id="modal-target-days">30</span> días</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-2 text-xs">
+                            <input type="number" id="modal-goal-pages" 
+                                   class="bg-slate-900 border border-slate-700 text-center w-16 rounded-2xl py-1 text-sm focus:outline-none focus:border-emerald-600"
+                                   onchange="updateGoalPages()">
+                            <span class="text-slate-400">páginas/día (ajustable)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-2 px-1">
+                            <div class="font-medium">PROGRESO</div>
+                            <div id="modal-progress-text" class="font-mono text-emerald-400"></div>
+                        </div>
+                        
+                        <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden mb-2">
+                            <div id="modal-progress-bar" 
+                                 class="h-2.5 bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all rounded-full"
+                                 style="width: 0%"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl py-2">
+                                <div id="modal-days-read" class="font-semibold text-lg text-emerald-400">0</div>
+                                <div class="text-[10px] text-slate-400 -mt-0.5">días leídos</div>
+                            </div>
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl py-2">
+                                <div id="modal-pages-read" class="font-semibold text-lg text-sky-400">0</div>
+                                <div class="text-[10px] text-slate-400 -mt-0.5">páginas totales</div>
+                            </div>
+                            <div class="bg-slate-950 border border-slate-800 rounded-2xl py-2">
+                                <div id="modal-time-read" class="font-semibold text-lg text-amber-400">0h</div>
+                                <div class="text-[10px] text-slate-400 -mt-0.5">tiempo leído</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-x-2">
+                        <button onclick="markTodayRead()" 
+                                class="flex-1 flex items-center justify-center gap-x-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 transition-colors text-white font-semibold py-3 rounded-3xl text-sm">
+                            <i class="fa-solid fa-check"></i>
+                            <span>MARCAR HOY COMO LEÍDO</span>
+                        </button>
+                        
+                        <button onclick="markBookCompleted()" 
+                                class="px-5 flex items-center justify-center bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-emerald-800 rounded-3xl text-sm transition-colors">
+                            <i class="fa-solid fa-trophy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Right column: Calendar + Timer -->
+                <div class="lg:col-span-3 space-y-6">
+                    
+                    <!-- Mini Calendar -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3 px-1">
+                            <div>
+                                <div class="text-xs uppercase tracking-widest text-slate-400">REGISTRO DE LECTURA</div>
+                                <div id="calendar-month-label" class="font-semibold text-lg"></div>
+                            </div>
+                            
+                            <div class="flex items-center gap-x-1">
+                                <button onclick="changeCalendarMonth(-1)" 
+                                        class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-2xl text-slate-400 hover:text-white transition-colors">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <button onclick="changeCalendarMonth(1)" 
+                                        class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-2xl text-slate-400 hover:text-white transition-colors">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                                <button onclick="goToCurrentMonth()" 
+                                        class="ml-1 text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-2xl transition-colors">Hoy</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Calendar Grid -->
+                        <div id="mini-calendar" 
+                             class="grid grid-cols-7 gap-1 bg-slate-950 p-3 rounded-3xl border border-slate-800 text-center text-xs">
+                            <!-- JS populated -->
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-2 px-1 text-[10px]">
+                            <div class="flex items-center gap-x-4 text-slate-400">
+                                <div class="flex items-center gap-x-1.5"><div class="w-2.5 h-2.5 bg-emerald-500 rounded"></div> <span>Leído</span></div>
+                            </div>
+                            <div onclick="clearMonthReads()" class="cursor-pointer hover:text-red-400 transition-colors flex items-center gap-x-1 text-red-400/70">
+                                <i class="fa-solid fa-eraser text-xs"></i>
+                                <span class="text-[10px]">Limpiar mes</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reading Timer -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <div class="text-xs uppercase tracking-widest text-slate-400">TEMPORIZADOR DE SESIÓN</div>
+                                <div id="timer-display" class="reading-timer font-mono text-5xl font-semibold tabular-nums tracking-tighter text-white">00:00:00</div>
+                            </div>
+                            
+                            <div class="flex flex-col gap-y-1.5">
+                                <button id="timer-start-btn" onclick="startTimer()"
+                                        class="px-5 py-2 text-sm flex items-center justify-center gap-x-2 bg-emerald-600 hover:bg-emerald-500 transition-colors rounded-3xl font-medium text-xs">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>INICIAR</span>
+                                </button>
+                                
+                                <button id="timer-pause-btn" onclick="pauseTimer()" 
+                                        class="hidden px-5 py-2 text-sm flex items-center justify-center gap-x-2 bg-amber-600 hover:bg-amber-500 transition-colors rounded-3xl font-medium text-xs">
+                                    <i class="fa-solid fa-pause"></i>
+                                    <span>PAUSAR</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-x-2">
+                            <button onclick="resetTimer()" 
+                                    class="flex-1 py-2 text-xs border border-slate-700 hover:bg-slate-900 rounded-3xl transition-colors flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-redo"></i>
+                                <span>Reiniciar</span>
+                            </button>
+                            
+                            <button onclick="saveReadingSession()" 
+                                    class="flex-1 py-2 text-xs bg-sky-600 hover:bg-sky-500 transition-colors rounded-3xl font-medium flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-save"></i>
+                                <span>GUARDAR SESIÓN</span>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 text-[10px] text-center text-slate-500">
+                            El tiempo se sumará a tu total del libro al guardar la sesión
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Retos de Aplicación Section (collapsible) -->
+            <div id="challenges-section" class="px-8 pb-6 border-t border-slate-800 pt-5 bg-slate-950/40">
+                <div onclick="toggleChallengesSection()" class="flex items-center justify-between cursor-pointer select-none mb-2 group">
+                    <div class="flex items-center gap-x-3">
+                        <i class="fa-solid fa-bullseye text-rose-400"></i>
+                        <div>
+                            <span class="font-semibold tracking-tight">Retos de Aplicación</span>
+                            <span class="ml-2 text-xs px-2 py-px bg-rose-950 text-rose-400 rounded-2xl align-middle">Lo que realmente importa</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-x-3">
+                        <div id="challenges-progress" class="text-right text-xs">
+                            <span class="font-mono text-rose-400"><span id="challenges-completed-count">0</span>/<span id="challenges-total-count">0</span></span>
+                        </div>
+                        <i id="challenges-chevron" class="fa-solid fa-chevron-down text-slate-400 group-hover:text-white transition-transform"></i>
+                    </div>
+                </div>
+                
+                <div id="challenges-list-wrapper" class="hidden">
+                    <p class="text-xs text-slate-400 mb-3">Leer es fácil. Aplicar es lo que separa a quien quiere mejorar de quien solo consume para sentirse productivo.</p>
+                    <div id="challenges-list" class="space-y-3">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-800 px-8 py-4 bg-slate-950/70 flex items-center justify-between text-xs">
+                <div class="text-slate-400">
+                    <i class="fa-solid fa-info-circle mr-1.5"></i> 
+                    Los datos se guardan automáticamente
+                </div>
+                <button onclick="closeModal()" 
+                        class="px-6 py-2 hover:bg-slate-800 rounded-3xl transition-colors">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const books = [
+            {
+                id: "mom-test",
+                title: "El Mom Test",
+                author: "Rob Fitzpatrick",
+                category: "Ideas y Validación",
+                color: "#3b82f6",
+                estHours: 5,
+                estPages: 180,
+                why: "Las ideas no se inventan, se extraen de conversaciones sobre problemas reales. Es el libro más importante para tu bloqueo declarado de 'no se me ocurren ideas útiles'.",
+                order: 1,
+                isMain: true,
+                challenges: [
+                    {
+                        id: "mom-1",
+                        text: "Realiza 3 conversaciones Mom Test esta semana con personas reales (no amigos/familia) sobre un problema doloroso que podrían tener. No menciones tu solución.",
+                        timeEst: "2-4h",
+                        leverage: "Validación real"
+                    },
+                    {
+                        id: "mom-2",
+                        text: "Registra en tu bitácora las respuestas textuales y extrae mínimo 3 insights de dolor o necesidad que repetidamente aparecieron.",
+                        timeEst: "1h",
+                        leverage: "Datos de primera mano"
+                    },
+                    {
+                        id: "mom-3",
+                        text: "Define una hipótesis mínima de problema + solución y pruébala con 5 personas más (puedes usar tu bitácora como laboratorio).",
+                        timeEst: "3h",
+                        leverage: "Iteración rápida"
+                    }
+                ],
+                picsumId: 29
+            },
+            {
+                id: "naval-almanack",
+                title: "El Almanaque de Naval Ravikant",
+                author: "Eric Jorgenson",
+                category: "Apalancamiento",
+                color: "#10b981",
+                estHours: 8,
+                estPages: 250,
+                why: "El código es la forma moderna de apalancamiento sin permiso. Puedes crear riqueza mientras duermes sin pedirle permiso a nadie. Es literalmente tu situación descrita como filosofía.",
+                order: 2,
+                isMain: true,
+                challenges: [
+                    {
+                        id: "naval-1",
+                        text: "Identifica una tarea repetitiva de tu trabajo o vida diaria y crea un pequeño script, automatización o template que te ahorre tiempo (aunque sean 15-30 min por semana).",
+                        timeEst: "2-5h",
+                        leverage: "Tiempo → apalancamiento"
+                    },
+                    {
+                        id: "naval-2",
+                        text: "Escribe 400-600 palabras sobre tu 'specific knowledge' actual: qué sabes hacer mejor que la mayoría y cómo podrías empaquetarlo (código, contenido, proceso, producto).",
+                        timeEst: "1.5h",
+                        leverage: "Specific knowledge"
+                    },
+                    {
+                        id: "naval-3",
+                        text: "Crea un pequeño activo digital (guía corta, template de Notion, script, mini-curso de 3 lecciones) que puedas compartir o vender y que funcione sin tu presencia constante.",
+                        timeEst: "4-8h",
+                        leverage: "Producto que escala"
+                    }
+                ],
+                picsumId: 1011
+            },
+            {
+                id: "zero-to-one",
+                title: "De Cero a Uno",
+                author: "Peter Thiel",
+                category: "Estrategia",
+                color: "#8b5cf6",
+                estHours: 6,
+                estPages: 210,
+                why: "Copiar te mete en competencia sangrienta por márgenes minúsculos. Crear algo diferenciado (aunque pequeño) te da un monopolio local. La respuesta estratégica a por qué clonar apps es mal negocio.",
+                order: 3,
+                isMain: true,
+                challenges: [
+                    {
+                        id: "zto-1",
+                        text: "Elige un micro-nicho extremadamente pequeño (máx. 50-100 personas) donde puedas convertirte en la opción #1 obvia. Define qué harías 10x diferente.",
+                        timeEst: "1h",
+                        leverage: "Monopolio local"
+                    },
+                    {
+                        id: "zto-2",
+                        text: "Escribe tu 'secreto': algo que crees que muy poca gente entiende realmente bien en tu dominio o industria actual. Sé honesto y específico.",
+                        timeEst: "45min",
+                        leverage: "Pensamiento de primer principio"
+                    },
+                    {
+                        id: "zto-3",
+                        text: "Diseña una oferta o producto que sea claramente 10x mejor para un grupo pequeño en vez de 'un poco mejor' para mucha gente. Ponlo por escrito.",
+                        timeEst: "2h",
+                        leverage: "Diferenciación radical"
+                    }
+                ],
+                picsumId: 201
+            },
+            {
+                id: "millionaire-fastlane",
+                title: "La Vía Rápida del Millonario",
+                author: "MJ DeMarco",
+                category: "Mindset / Riqueza",
+                color: "#f59e0b",
+                estHours: 10,
+                estPages: 320,
+                why: "La mejor articulación de tu obsesión exacta: desacoplar ingresos de horas. Sin humo de gurú. El camino para construir riqueza sin vender tu tiempo.",
+                order: 4,
+                isMain: true,
+                challenges: [
+                    {
+                        id: "fast-1",
+                        text: "Aplica el framework CENTS a tu idea actual o proyecto paralelo: puntúa Control, Entry, Need, Time y Scale del 1-10. Identifica la debilidad más grande.",
+                        timeEst: "1h",
+                        leverage: "Diagnóstico honesto"
+                    },
+                    {
+                        id: "fast-2",
+                        text: "Identifica una 'ruta lenta' que estás siguiendo actualmente (intercambiar tiempo por dinero de forma lineal) y diseña el primer paso concreto para salir de ella en los próximos 90 días.",
+                        timeEst: "1.5h",
+                        leverage: "Salida de la Slowlane"
+                    },
+                    {
+                        id: "fast-3",
+                        text: "Crea un plan de 90 días para construir un activo que pueda generar ingresos sin que estés presente todos los días. Define el primer hito de 30 días.",
+                        timeEst: "2h",
+                        leverage: "Activo que escala"
+                    }
+                ],
+                picsumId: 1005
+            },
+            {
+                id: "e-myth",
+                title: "El Mito del Emprendedor",
+                author: "Michael Gerber",
+                category: "Sistemas",
+                color: "#ef4444",
+                estHours: 8,
+                estPages: 250,
+                why: "Construir sistemas que funcionan sin ti. Esa es la frase exacta que usaste en tu documento de contexto. El libro clave para dejar de ser el cuello de botella.",
+                order: 5,
+                isMain: false
+            },
+            {
+                id: "lean-startup",
+                title: "El Método Lean Startup",
+                author: "Eric Ries",
+                category: "Ideas y Validación",
+                color: "#3b82f6",
+                estHours: 9,
+                estPages: 280,
+                why: "Tu bitácora ya es un laboratorio de experimentos. Este libro te da el marco formal: hipótesis, medición, pivote. Encaja con tu forma de trabajar como guante.",
+                order: 6,
+                isMain: false
+            },
+            {
+                id: "traction",
+                title: "Traction",
+                author: "Gabriel Weinberg & Justin Mares",
+                category: "Marketing",
+                color: "#14b8a6",
+                estHours: 9,
+                estPages: 280,
+                why: "El problema que descubrirás después de la idea: la distribución. 19 canales para conseguir usuarios, escrito por fundadores técnicos para gente técnica.",
+                order: 7,
+                isMain: false
+            },
+            {
+                id: "100m-offers",
+                title: "Ofertas de $100M",
+                author: "Alex Hormozi",
+                category: "Ventas",
+                color: "#f97316",
+                estHours: 5,
+                estPages: 160,
+                why: "Cómo estructurar una oferta tan clara que se vende por texto, sin llamadas ni cara. Útil incluso para redactar gigs de Fiverr o productos digitales.",
+                order: 8,
+                isMain: false
+            },
+            {
+                id: "show-your-work",
+                title: "Aprende a promocionar tu trabajo",
+                author: "Austin Kleon",
+                category: "Marketing / Semianonimato",
+                color: "#8b5cf6",
+                estHours: 4,
+                estPages: 140,
+                why: "Resuelve la tensión entre tu deseo de semianonimato y la necesidad de que te encuentren. Puedes construir audiencia mostrando el proceso bajo pseudónimo.",
+                order: 9,
+                isMain: false
+            },
+            {
+                id: "steal-like-an-artist",
+                title: "Roba como un artista",
+                author: "Austin Kleon",
+                category: "Creatividad",
+                color: "#8b5cf6",
+                estHours: 4,
+                estPages: 130,
+                why: "Responde directamente tu pregunta de dónde termina la inspiración y empieza el plagio disfrazado. Una guía corta y liberadora.",
+                order: 10,
+                isMain: false
+            },
+            {
+                id: "psychology-of-money",
+                title: "La Psicología del Dinero",
+                author: "Morgan Housel",
+                category: "Mindset",
+                color: "#f59e0b",
+                estHours: 7,
+                estPages: 240,
+                why: "Para que la meta de $100.000 no te lleve a decisiones de alto riesgo por impaciencia. Su capítulo sobre 'suficiente' es el antídoto contra las zonas grises.",
+                order: 11,
+                isMain: false
+            },
+            {
+                id: "atomic-habits",
+                title: "Hábitos Atómicos",
+                author: "James Clear",
+                category: "Hábitos / Sistemas",
+                color: "#10b981",
+                estHours: 8,
+                estPages: 270,
+                why: "No subes al nivel de tus metas, caes al nivel de tus sistemas. Tu bitácora ya es un sistema; este libro explica por qué eso vale más que la meta.",
+                order: 12,
+                isMain: false
+            },
+            {
+                id: "deep-work",
+                title: "Enfócate (Deep Work)",
+                author: "Cal Newport",
+                category: "Productividad",
+                color: "#6366f1",
+                estHours: 7,
+                estPages: 230,
+                why: "Con 9 horas diarias de empleo, tus horas libres son escasas. Este libro es sobre extraerles el máximo valor en vez de fragmentarlas en microtareas de $2/hora.",
+                order: 13,
+                isMain: false
+            },
+            {
+                id: "company-of-one",
+                title: "Empresa de Uno",
+                author: "Paul Jarvis",
+                category: "Mindset / Pequeño negocio",
+                color: "#14b8a6",
+                estHours: 6,
+                estPages: 190,
+                why: "Negocios pequeños, rentables y semianónimos, sin la presión de 'escalar o morir'. Perfecto para tu restricción de vender sin mostrar la cara.",
+                order: 14,
+                isMain: false
+            },
+            {
+                id: "make",
+                title: "MAKE",
+                author: "Pieter Levels",
+                category: "Indie Hacking",
+                color: "#ef4444",
+                estHours: 5,
+                estPages: 150,
+                why: "El manual del indie hacker solitario. El autor construyó todo su negocio sin equipo, lanzando rápido y cobrando desde el día uno. Solo en inglés.",
+                order: 15,
+                isMain: false
+            }
+        ];
+
+        // Progress data structure in localStorage
+        let progressData = {};
+        let currentBookId = null;
+        let currentCalendarYear = new Date().getFullYear();
+        let currentCalendarMonth = new Date().getMonth(); // 0-11
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let isTimerRunning = false;
+
+        // ==================== INIT ====================
+        function init() {
+            // Load progress from localStorage
+            const saved = localStorage.getItem('readingProgress_v2');
+            if (saved) {
+                progressData = JSON.parse(saved);
+            } else {
+                // Initialize empty progress for all books
+                progressData = {};
+                books.forEach(book => {
+                    progressData[book.id] = {
+                        readDates: [],
+                        totalMinutes: 0,
+                        totalPages: 0,
+                        goalPagesPerDay: Math.ceil(book.estPages / 30),
+                        targetDays: 30,
+                        completed: false,
+                        startedDate: null,
+                        appliedChallenges: {}
+                    };
+                });
+                saveProgress();
+            }
+            
+            // Ensure all books have progress entry
+            books.forEach(book => {
+                if (!progressData[book.id]) {
+                    progressData[book.id] = {
+                        readDates: [],
+                        totalMinutes: 0,
+                        totalPages: 0,
+                        goalPagesPerDay: Math.ceil(book.estPages / 30),
+                        targetDays: 30,
+                        completed: false,
+                        startedDate: null,
+                        appliedChallenges: {}
+                    };
+                }
+            });
+            
+            renderMainPath();
+            renderSupportGrid();
+            updateGlobalStats();
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === "?" && document.getElementById('book-modal').classList.contains('hidden') === false) {
+                    e.preventDefault();
+                    markTodayRead();
+                }
+                if (e.key.toLowerCase() === "t" && document.getElementById('book-modal').classList.contains('hidden') === false) {
+                    e.preventDefault();
+                    if (!isTimerRunning) startTimer();
+                    else pauseTimer();
+                }
+            });
+            
+            // Set initial calendar to current month
+            currentCalendarYear = new Date().getFullYear();
+            currentCalendarMonth = new Date().getMonth();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('readingProgress_v2', JSON.stringify(progressData));
+            updateGlobalStats();
+        }
+
+        // ==================== RENDERING ====================
+        function renderMainPath() {
+            const container = document.getElementById('main-path');
+            container.innerHTML = '';
+            
+            const mainBooks = books.filter(b => b.isMain).sort((a, b) => a.order - b.order);
+            
+            mainBooks.forEach((book, index) => {
+                const prog = progressData[book.id];
+                const daysRead = prog.readDates.length;
+                const progressPct = Math.min(Math.round((daysRead / prog.targetDays) * 100), 100);
+                const isCompleted = prog.completed || progressPct >= 100;
+                
+                const div = document.createElement('div');
+                div.className = `timeline-item flex gap-x-6 group cursor-pointer`;
+                div.innerHTML = `
+                    <div class="flex-shrink-0 z-10">
+                        <div class="path-number w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-display font-bold border-2 transition-all"
+                             style="background-color: ${book.color}20; border-color: ${book.color}; color: ${book.color}">
+                            ${book.order}
+                        </div>
+                    </div>
+                    
+                    <div onclick="openBookModal('${book.id}')" class="book-card flex-1 bg-slate-900 border border-slate-800 hover:border-emerald-700/60 rounded-3xl p-5 flex gap-x-5 transition-all">
+                        <!-- Book visual -->
+                        <div class="book-cover w-16 h-24 flex-shrink-0 rounded-2xl overflow-hidden shadow-inner relative">
+                            ${book.picsumId ? 
+                                `<img src="https://picsum.photos/id/${book.picsumId}/64/96" class="w-full h-full object-cover" alt="${book.title}">` :
+                                `<div class="w-full h-full flex flex-col justify-end p-3 text-white" style="background: linear-gradient(145deg, ${book.color}, color-mix(in srgb, ${book.color} 70%, black));">
+                                    <div class="text-[9px] font-bold tracking-wider opacity-90 line-clamp-2 leading-none">${book.title}</div>
+                                </div>`
+                            }
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+                                <div class="text-white text-[8px] font-bold tracking-wider leading-none line-clamp-2">${book.title}</div>
+                                <div class="text-white/70 text-[7px] mt-0.5 truncate">${book.author.split(' ').pop()}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pt-0.5">
+                            <div class="flex items-start justify-between gap-x-4">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-xl tracking-tight leading-none group-hover:text-emerald-300 transition-colors">${book.title}</div>
+                                    <div class="text-emerald-400 text-sm mt-px">${book.author}</div>
+                                </div>
+                                
+                                <div class="text-right flex-shrink-0">
+                                    ${isCompleted ? 
+                                        `<div class="inline-flex items-center gap-x-1 text-emerald-400 text-xs font-medium bg-emerald-950 px-3 py-px rounded-2xl"><i class="fa-solid fa-check mr-1"></i> COMPLETADO</div>` : 
+                                        `<div class="text-xs text-slate-400 font-mono">${daysRead}/${prog.targetDays} días</div>`
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 flex items-center gap-x-3 text-xs">
+                                <div class="flex items-center gap-x-1.5 text-slate-400">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>${book.estHours}h estimadas</span>
+                                </div>
+                                <div class="text-emerald-400/80">•</div>
+                                <div class="text-emerald-400 font-medium">${book.estPages} págs</div>
+                            </div>
+                            
+                            <!-- Progress bar -->
+                            <div class="mt-3">
+                                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-1.5 rounded-full transition-all" 
+                                         style="width: ${progressPct}%; background-color: ${book.color}"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-1.5 flex justify-between items-center">
+                                <div class="text-xs text-slate-400">${book.category}</div>
+                                <div onclick="event.stopImmediatePropagation(); openBookModal('${book.id}')" 
+                                     class="text-emerald-400 hover:text-emerald-300 text-xs font-medium flex items-center gap-x-1 transition-colors">
+                                    ABRIR PANEL <i class="fa-solid fa-arrow-right text-xs ml-0.5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderSupportGrid() {
+            const container = document.getElementById('support-grid');
+            container.innerHTML = '';
+            
+            const supportBooks = books.filter(b => !b.isMain).sort((a, b) => a.order - b.order);
+            
+            supportBooks.forEach(book => {
+                const prog = progressData[book.id];
+                const daysRead = prog.readDates.length;
+                const progressPct = Math.min(Math.round((daysRead / prog.targetDays) * 100), 100);
+                const isCompleted = prog.completed || progressPct >= 100;
+                
+                const card = document.createElement('div');
+                card.className = `book-card bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-3xl p-4 cursor-pointer flex flex-col`;
+                card.onclick = () => openBookModal(book.id);
+                
+                card.innerHTML = `
+                    <div class="flex gap-x-3.5">
+                        <!-- Mini cover -->
+                        <div class="book-cover w-11 h-16 flex-shrink-0 rounded-xl overflow-hidden shadow-inner relative">
+                            ${book.picsumId ? 
+                                `<img src="https://picsum.photos/id/${book.picsumId}/44/64" class="w-full h-full object-cover" alt="${book.title}">` :
+                                `<div class="w-full h-full flex flex-col justify-end p-2 text-white text-[8px]" style="background: linear-gradient(145deg, ${book.color}, color-mix(in srgb, ${book.color} 65%, black));">
+                                    <div class="font-bold tracking-tighter line-clamp-2">${book.title}</div>
+                                </div>`
+                            }
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 to-transparent p-1.5">
+                                <div class="text-white text-[7px] font-bold leading-none line-clamp-2">${book.title}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold leading-tight text-[15px] tracking-tight">${book.title}</div>
+                            <div class="text-emerald-400 text-xs">${book.author}</div>
+                            
+                            <div class="mt-2 flex items-center justify-between">
+                                <div class="text-xs px-2.5 py-px rounded-2xl border border-slate-700 text-slate-300" style="font-size: 9.5px">
+                                    ${book.category.split(' / ')[0]}
+                                </div>
+                                
+                                ${isCompleted ? 
+                                    `<span class="text-emerald-400"><i class="fa-solid fa-check-circle"></i></span>` : 
+                                    `<span class="font-mono text-xs text-slate-400">${daysRead}/${prog.targetDays}</span>`
+                                }
+                            </div>
+                            
+                            <div class="mt-2.5">
+                                <div class="h-px bg-slate-800 w-full">
+                                    <div class="h-px transition-all" style="width: ${progressPct}%; background-color: ${book.color}"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-1 flex justify-between text-[10px] text-slate-400">
+                                <div>${book.estHours}h</div>
+                                <div class="font-medium text-emerald-400/90">${book.estPages} págs</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateGlobalStats() {
+            // Main path progress
+            const mainBooks = books.filter(b => b.isMain);
+            let completedMain = 0;
+            let totalMinutesAll = 0;
+            let allReadDates = new Set();
+            
+            mainBooks.forEach(book => {
+                const p = progressData[book.id];
+                if (p.completed || p.readDates.length >= p.targetDays) completedMain++;
+                totalMinutesAll += p.totalMinutes || 0;
+                p.readDates.forEach(d => allReadDates.add(d));
+            });
+            
+            // Also add support books time
+            books.forEach(book => {
+                if (!book.isMain) {
+                    totalMinutesAll += (progressData[book.id]?.totalMinutes || 0);
+                    (progressData[book.id]?.readDates || []).forEach(d => allReadDates.add(d));
+                }
+            });
+            
+            const totalHours = Math.round(totalMinutesAll / 60 * 10) / 10;
+
+            // Count applied challenges across all books
+            let totalApplied = 0;
+            Object.keys(progressData).forEach(bookId => {
+                const challenges = progressData[bookId]?.appliedChallenges || {};
+                totalApplied += Object.keys(challenges).length;
+            });
+            
+            // Update DOM
+            document.getElementById('global-books-completed').textContent = completedMain;
+            document.getElementById('main-progress-text').innerHTML = `${completedMain} de ${mainBooks.length} completados`;
+            
+            // Streak calculation (last 365 days max)
+            const streak = calculateCurrentStreak(Array.from(allReadDates));
+            document.getElementById('global-streak').textContent = streak;
+            
+            document.getElementById('global-total-time').textContent = totalHours;
+            document.getElementById('global-applied-challenges').textContent = totalApplied;
+        }
+
+        function toggleChallengesSection() {
+            const wrapper = document.getElementById('challenges-list-wrapper');
+            const chevron = document.getElementById('challenges-chevron');
+            
+            if (!wrapper || !chevron) return;
+            
+            if (wrapper.classList.contains('hidden')) {
+                wrapper.classList.remove('hidden');
+                chevron.classList.remove('fa-chevron-down');
+                chevron.classList.add('fa-chevron-up');
+            } else {
+                wrapper.classList.add('hidden');
+                chevron.classList.remove('fa-chevron-up');
+                chevron.classList.add('fa-chevron-down');
+            }
+        }
+
+        function calculateCurrentStreak(allDates) {
+            if (!allDates.length) return 0;
+            
+            const sorted = [...allDates].sort().reverse(); // newest first
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            
+            let streak = 0;
+            let currentDate = new Date(today);
+            
+            for (let i = 0; i < 365; i++) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                
+                if (sorted.includes(dateStr)) {
+                    streak++;
+                } else {
+                    if (i === 0) {
+                        // Today not read, check if yesterday starts streak
+                        currentDate.setDate(currentDate.getDate() - 1);
+                        continue;
+                    } else {
+                        break;
+                    }
+                }
+                currentDate.setDate(currentDate.getDate() - 1);
+            }
+            return streak;
+        }
+
+        // ==================== MODAL ====================
+        function openBookModal(bookId) {
+            currentBookId = bookId;
+            const book = books.find(b => b.id === bookId);
+            const prog = progressData[bookId];
+            
+            if (!book || !prog) return;
+            
+            // Fill header
+            document.getElementById('modal-title').textContent = book.title;
+            document.getElementById('modal-author').textContent = book.author;
+            
+            const categoryEl = document.getElementById('modal-category-badge');
+            categoryEl.textContent = book.category;
+            categoryEl.style.borderColor = book.color;
+            categoryEl.style.color = book.color;
+            
+            document.getElementById('modal-est-time').innerHTML = `${book.estHours} horas estimadas • ${book.estPages} páginas`;
+            document.getElementById('modal-why').textContent = book.why;
+            
+            // Cover
+            const coverEl = document.getElementById('modal-cover');
+            coverEl.style.background = '';
+            coverEl.innerHTML = `
+                <div class="w-full h-full rounded-2xl overflow-hidden relative">
+                    ${book.picsumId ? 
+                        `<img src="https://picsum.photos/id/${book.picsumId}/80/112" class="w-full h-full object-cover" alt="${book.title}">` :
+                        `<div class="w-full h-full flex flex-col justify-end p-3 text-white" style="background: linear-gradient(145deg, ${book.color}, color-mix(in srgb, ${book.color} 68%, black));">
+                            <div class="text-xs font-bold tracking-[0.5px] leading-none line-clamp-3">${book.title}</div>
+                        </div>`
+                    }
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 to-transparent p-3">
+                        <div class="text-white text-xs font-bold tracking-[0.5px] leading-none line-clamp-3">${book.title}</div>
+                        <div class="text-white/70 text-[9px] mt-0.5">${book.author}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Challenge
+            document.getElementById('modal-pages-challenge').textContent = prog.goalPagesPerDay;
+            document.getElementById('modal-goal-pages').value = prog.goalPagesPerDay;
+            document.getElementById('modal-target-days').textContent = prog.targetDays;
+            
+            // Progress stats
+            updateModalProgress(bookId);
+            
+            // Calendar
+            renderMiniCalendar(bookId);
+            
+            // Timer reset
+            resetTimerUI();
+            
+            // Retos de Aplicación
+            renderChallenges(bookId);
+            
+            // Show modal
+            document.getElementById('book-modal').classList.remove('hidden');
+            document.getElementById('book-modal').classList.add('flex');
+        }
+
+        function updateModalProgress(bookId) {
+            const prog = progressData[bookId];
+            const book = books.find(b => b.id === bookId);
+            
+            const daysRead = prog.readDates.length;
+            const pagesRead = prog.totalPages || 0;
+            const minutes = prog.totalMinutes || 0;
+            const hours = Math.round(minutes / 60 * 10) / 10;
+            
+            const progressByDays = Math.min(Math.round((daysRead / prog.targetDays) * 100), 100);
+            const progressByPages = book.estPages > 0 ? Math.min(Math.round((pagesRead / book.estPages) * 100), 100) : 0;
+            const overallProgress = Math.max(progressByDays, progressByPages);
+            
+            document.getElementById('modal-progress-bar').style.width = `${overallProgress}%`;
+            document.getElementById('modal-progress-text').innerHTML = `${overallProgress}%`;
+            
+            document.getElementById('modal-days-read').textContent = daysRead;
+            document.getElementById('modal-pages-read').textContent = pagesRead;
+            document.getElementById('modal-time-read').innerHTML = `${hours}<span class="text-xs align-super">h</span>`;
+        }
+
+        // ==================== RETOS DE APLICACIÓN ====================
+        function renderChallenges(bookId) {
+            const section = document.getElementById('challenges-section');
+            const listContainer = document.getElementById('challenges-list');
+            const wrapper = document.getElementById('challenges-list-wrapper');
+            const book = books.find(b => b.id === bookId);
+            const prog = progressData[bookId];
+            
+            if (!book || !book.challenges || book.challenges.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            listContainer.innerHTML = '';
+            
+            // By default keep collapsed to not block the modal
+            if (wrapper) wrapper.classList.add('hidden');
+            
+            const applied = prog.appliedChallenges || {};
+            let completedCount = 0;
+            
+            book.challenges.forEach(challenge => {
+                const isCompleted = !!applied[challenge.id];
+                if (isCompleted) completedCount++;
+                
+                const card = document.createElement('div');
+                card.className = `flex gap-x-4 p-4 rounded-3xl border transition-all ${isCompleted ? 'bg-emerald-950/30 border-emerald-800' : 'bg-slate-900 border-slate-700 hover:border-slate-600'}`;
+                
+                card.innerHTML = `
+                    <div class="pt-0.5">
+                        <input type="checkbox" 
+                               class="w-5 h-5 accent-emerald-500 cursor-pointer mt-0.5"
+                               ${isCompleted ? 'checked' : ''}>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-x-3">
+                            <div class="flex-1">
+                                <div class="font-medium leading-snug text-[15px] ${isCompleted ? 'line-through text-emerald-300/80' : ''}">
+                                    ${challenge.text}
+                                </div>
+                                
+                                <div class="flex items-center gap-x-3 mt-2 text-xs">
+                                    <div class="flex items-center gap-x-1 text-rose-400">
+                                        <i class="fa-solid fa-clock text-xs"></i>
+                                        <span>${challenge.timeEst}</span>
+                                    </div>
+                                    <div class="px-2.5 py-px rounded-2xl text-emerald-400 bg-emerald-950 text-[10px] font-medium">
+                                        ${challenge.leverage}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${isCompleted ? 
+                                `<div class="text-right flex-shrink-0">
+                                    <div class="text-emerald-400"><i class="fa-solid fa-check-circle text-lg"></i></div>
+                                    <div class="text-[10px] text-emerald-400/70 mt-0.5">${new Date(applied[challenge.id].date).toLocaleDateString('es-ES', {day:'numeric', month:'short'})}</div>
+                                </div>` : 
+                                `<button class="text-xs px-4 py-1.5 rounded-2xl border border-slate-600 hover:bg-slate-800 text-slate-300 flex-shrink-0 transition-colors">Marcar hecho</button>`
+                            }
+                        </div>
+                        
+                        ${isCompleted && applied[challenge.id].note ? 
+                            `<div class="mt-2 text-xs italic text-emerald-300/80 bg-emerald-950/40 p-2 rounded-2xl">"${applied[challenge.id].note}"</div>` : ''}
+                    </div>
+                `;
+                
+                // Add event listeners
+                const checkbox = card.querySelector('input[type="checkbox"]');
+                const button = card.querySelector('button');
+                
+                const markAsDone = () => {
+                    const note = prompt('Reflexión rápida (qué pasó, qué aprendiste, cómo te acerca a apalancamiento/tiempo libre):', '');
+                    if (note === null) return; // user cancelled
+                    
+                    if (!prog.appliedChallenges) prog.appliedChallenges = {};
+                    prog.appliedChallenges[challenge.id] = {
+                        date: new Date().toISOString(),
+                        note: note.trim()
+                    };
+                    
+                    saveProgress();
+                    renderChallenges(bookId); // re-render
+                    updateModalProgress(bookId);
+                    updateGlobalStats();
+                    renderMainPath();
+                    renderSupportGrid();
+                };
+                
+                if (checkbox) {
+                    checkbox.onchange = () => {
+                        if (checkbox.checked) {
+                            markAsDone();
+                        } else {
+                            // Uncheck - remove
+                            if (confirm('¿Quitar este reto de completados?')) {
+                                delete prog.appliedChallenges[challenge.id];
+                                saveProgress();
+                                renderChallenges(bookId);
+                                updateGlobalStats();
+                            } else {
+                                checkbox.checked = true; // revert
+                            }
+                        }
+                    };
+                }
+                
+                if (button) {
+                    button.onclick = markAsDone;
+                }
+                
+                listContainer.appendChild(card);
+            });
+            
+            // Update counts
+            document.getElementById('challenges-completed-count').textContent = completedCount;
+            document.getElementById('challenges-total-count').textContent = book.challenges.length;
+        }
+
+        function closeModal() {
+            document.getElementById('book-modal').classList.add('hidden');
+            document.getElementById('book-modal').classList.remove('flex');
+            currentBookId = null;
+            
+            // Refresh main views in case progress changed
+            renderMainPath();
+            renderSupportGrid();
+            updateGlobalStats();
+        }
+
+        function updateGoalPages() {
+            if (!currentBookId) return;
+            const newGoal = parseInt(document.getElementById('modal-goal-pages').value) || 5;
+            progressData[currentBookId].goalPagesPerDay = Math.max(1, newGoal);
+            saveProgress();
+            
+            // Update displayed challenge
+            document.getElementById('modal-pages-challenge').textContent = progressData[currentBookId].goalPagesPerDay;
+        }
+
+        // ==================== CALENDAR ====================
+        function renderMiniCalendar(bookId) {
+            const container = document.getElementById('mini-calendar');
+            container.innerHTML = '';
+            
+            const prog = progressData[bookId];
+            const year = currentCalendarYear;
+            const month = currentCalendarMonth;
+            
+            // Month label
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                               'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('calendar-month-label').textContent = `${monthNames[month]} ${year}`;
+            
+            // Day headers
+            const dayHeaders = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+            dayHeaders.forEach(day => {
+                const el = document.createElement('div');
+                el.className = 'text-center text-emerald-400/60 text-xs py-1 font-medium';
+                el.textContent = day;
+                container.appendChild(el);
+            });
+            
+            // First day of month
+            const firstDay = new Date(year, month, 1).getDay(); // 0=Sunday
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Empty cells before first day
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'mini-calendar-day h-8 flex items-center justify-center text-slate-700';
+                container.appendChild(empty);
+            }
+            
+            const todayStr = new Date().toISOString().split('T')[0];
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateStr = date.toISOString().split('T')[0];
+                const isRead = prog.readDates.includes(dateStr);
+                const isToday = dateStr === todayStr;
+                const isFuture = date > new Date();
+                
+                const dayEl = document.createElement('div');
+                dayEl.className = `mini-calendar-day h-8 flex items-center justify-center rounded-xl cursor-pointer select-none
+                    ${isRead ? 'read' : 'hover:bg-slate-800 text-slate-300'}
+                    ${isToday && !isRead ? 'ring-1 ring-emerald-400' : ''}
+                    ${isFuture ? 'opacity-40 cursor-not-allowed' : ''}`;
+                
+                dayEl.innerHTML = `<span class="font-medium">${day}</span>`;
+                
+                if (!isFuture) {
+                    dayEl.onclick = () => toggleReadDate(bookId, dateStr, dayEl);
+                }
+                
+                if (isRead) {
+                    dayEl.title = 'Leído';
+                }
+                
+                container.appendChild(dayEl);
+            }
+        }
+
+        function toggleReadDate(bookId, dateStr, element) {
+            const prog = progressData[bookId];
+            
+            const index = prog.readDates.indexOf(dateStr);
+            if (index > -1) {
+                prog.readDates.splice(index, 1);
+                element.classList.remove('read');
+                element.classList.add('hover:bg-slate-800', 'text-slate-300');
+            } else {
+                prog.readDates.push(dateStr);
+                prog.readDates.sort();
+                element.classList.add('read');
+                element.classList.remove('hover:bg-slate-800', 'text-slate-300');
+                
+                // If first time reading this book, set startedDate
+                if (!prog.startedDate) {
+                    prog.startedDate = dateStr;
+                }
+            }
+            
+            saveProgress();
+            updateModalProgress(bookId);
+            renderMainPath();
+            renderSupportGrid();
+            
+            // Update global streak
+            updateGlobalStats();
+        }
+
+        function changeCalendarMonth(delta) {
+            currentCalendarMonth += delta;
+            
+            if (currentCalendarMonth > 11) {
+                currentCalendarMonth = 0;
+                currentCalendarYear++;
+            } else if (currentCalendarMonth < 0) {
+                currentCalendarMonth = 11;
+                currentCalendarYear--;
+            }
+            
+            if (currentBookId) {
+                renderMiniCalendar(currentBookId);
+            }
+        }
+
+        function goToCurrentMonth() {
+            currentCalendarYear = new Date().getFullYear();
+            currentCalendarMonth = new Date().getMonth();
+            
+            if (currentBookId) {
+                renderMiniCalendar(currentBookId);
+            }
+        }
+
+        function clearMonthReads() {
+            if (!currentBookId || !confirm('¿Eliminar todos los registros de lectura de este mes para este libro?')) return;
+            
+            const prog = progressData[currentBookId];
+            const year = currentCalendarYear;
+            const month = currentCalendarMonth;
+            
+            prog.readDates = prog.readDates.filter(dateStr => {
+                const d = new Date(dateStr);
+                return !(d.getFullYear() === year && d.getMonth() === month);
+            });
+            
+            saveProgress();
+            renderMiniCalendar(currentBookId);
+            updateModalProgress(currentBookId);
+            renderMainPath();
+            renderSupportGrid();
+        }
+
+        function markTodayRead() {
+            if (!currentBookId) return;
+            
+            const todayStr = new Date().toISOString().split('T')[0];
+            const prog = progressData[currentBookId];
+            
+            if (!prog.readDates.includes(todayStr)) {
+                prog.readDates.push(todayStr);
+                prog.readDates.sort();
+                
+                if (!prog.startedDate) prog.startedDate = todayStr;
+                
+                // Optional: ask for pages read today
+                const pages = prompt('¿Cuántas páginas leíste hoy? (opcional)', prog.goalPagesPerDay);
+                if (pages && !isNaN(parseInt(pages))) {
+                    prog.totalPages = (prog.totalPages || 0) + parseInt(pages);
+                }
+                
+                saveProgress();
+                renderMiniCalendar(currentBookId);
+                updateModalProgress(currentBookId);
+                renderMainPath();
+                renderSupportGrid();
+                updateGlobalStats();
+            } else {
+                alert('Ya marcaste hoy como leído para este libro.');
+            }
+        }
+
+        function markBookCompleted() {
+            if (!currentBookId) return;
+            const prog = progressData[currentBookId];
+            
+            if (confirm('¿Marcar este libro como completado?')) {
+                prog.completed = true;
+                saveProgress();
+                updateModalProgress(currentBookId);
+                renderMainPath();
+                renderSupportGrid();
+                updateGlobalStats();
+            }
+        }
+
+        // ==================== TIMER ====================
+        function startTimer() {
+            if (isTimerRunning) return;
+            
+            isTimerRunning = true;
+            document.getElementById('timer-start-btn').classList.add('hidden');
+            document.getElementById('timer-pause-btn').classList.remove('hidden');
+            
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isTimerRunning) return;
+            
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer-start-btn').classList.remove('hidden');
+            document.getElementById('timer-pause-btn').classList.add('hidden');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerSeconds / 3600);
+            const minutes = Math.floor((timerSeconds % 3600) / 60);
+            const seconds = timerSeconds % 60;
+            
+            const display = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-display').textContent = display;
+        }
+
+        function resetTimerUI() {
+            pauseTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+            document.getElementById('timer-start-btn').classList.remove('hidden');
+            document.getElementById('timer-pause-btn').classList.add('hidden');
+        }
+
+        function saveReadingSession() {
+            if (!currentBookId) return;
+            
+            if (timerSeconds < 60) {
+                if (!confirm('La sesión es muy corta (< 1 min). ¿Guardar de todos modos?')) {
+                    return;
+                }
+            }
+            
+            const prog = progressData[currentBookId];
+            prog.totalMinutes = (prog.totalMinutes || 0) + timerSeconds;
+            
+            // Ask for pages read in this session
+            const pagesInput = prompt(`¿Cuántas páginas leíste en esta sesión de ${Math.round(timerSeconds/60)} minutos?`, 
+                                     Math.round(timerSeconds / 60 * (prog.goalPagesPerDay / 60 * 2.5))); // rough estimate
+            
+            if (pagesInput && !isNaN(parseInt(pagesInput))) {
+                prog.totalPages = (prog.totalPages || 0) + parseInt(pagesInput);
+            }
+            
+            saveProgress();
+            updateModalProgress(currentBookId);
+            renderMainPath();
+            renderSupportGrid();
+            updateGlobalStats();
+            
+            // Reset timer after saving
+            resetTimer();
+            
+            // Nice feedback
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-6 right-6 bg-emerald-600 text-white text-sm px-5 py-3 rounded-3xl shadow-xl flex items-center gap-x-2';
+            toast.innerHTML = `<i class="fa-solid fa-check-double"></i> <span>Sesión guardada correctamente</span>`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // ==================== EXPORT / RESET ====================
+        function exportData() {
+            const exportObj = {
+                version: "2.0",
+                exportedAt: new Date().toISOString(),
+                books: books.map(b => ({
+                    id: b.id,
+                    title: b.title,
+                    author: b.author
+                })),
+                progress: progressData,
+                meta: {
+                    totalBooks: books.length,
+                    mainPath: books.filter(b => b.isMain).length
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ruta-apalancamiento-progreso-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetAllData() {
+            if (!confirm('¿Borrar TODO el progreso de lectura? Esta acción no se puede deshacer.')) return;
+            
+            localStorage.removeItem('readingProgress_v2');
+            
+            // Re-init
+            progressData = {};
+            books.forEach(book => {
+                progressData[book.id] = {
+                    readDates: [],
+                    totalMinutes: 0,
+                    totalPages: 0,
+                    goalPagesPerDay: Math.ceil(book.estPages / 30),
+                    targetDays: 30,
+                    completed: false,
+                    startedDate: null
+                };
+            });
+            
+            saveProgress();
+            renderMainPath();
+            renderSupportGrid();
+            updateGlobalStats();
+            
+            // If modal open, close it
+            document.getElementById('book-modal').classList.add('hidden');
+            document.getElementById('book-modal').classList.remove('flex');
+        }
+
+        // ==================== BOOT ====================
+        window.onload = function() {
+            init();
+            
+            // Easter egg: press "n" to quickly open Naval book
+            document.addEventListener('keypress', function(e) {
+                if (e.key.toLowerCase() === 'n' && document.getElementById('book-modal').classList.contains('hidden')) {
+                    const naval = books.find(b => b.id === 'naval-almanack');
+                    if (naval) openBookModal(naval.id);
+                }
+            });
+            
+            // Welcome tip once
+            if (!localStorage.getItem('readingTipShown')) {
+                setTimeout(() => {
+                    console.log('%c[Tip] Presiona la tecla "N" para abrir rápidamente el Almanaque de Naval', 'color:#64748b');
+                    localStorage.setItem('readingTipShown', 'true');
+                }, 4500);
+            }
+        }
+        
+        // Make some functions global for console debugging if needed
+        window.resetReadingData = resetAllData;
+    </script>
+</body>
+</html>
